@@ -1,3 +1,7 @@
+dayjs.locale('ja');
+dayjs.extend(window.dayjs_plugin_utc);
+dayjs.extend(window.dayjs_plugin_relativeTime);
+
 function feedUpdated() {
   console.log('updated');
   const containerEl = document.querySelector("#newsfeed");
@@ -43,7 +47,7 @@ function createPostElement(post) {
 
   const postedTimeEl = document.createElement("div");
   postedTimeEl.className = "timestamp";
-  postedTimeEl.innerText = post.timestamp;
+  postedTimeEl.innerText = dayjs(post.timestamp).fromNow();
   postEl.append(postedTimeEl);
 
   return postEl;
