@@ -23,10 +23,15 @@ function createPostElement(post) {
   friendEl.className = "friend";
   friendEl.innerText = post.friend;
 
+  const postedTimeEl = document.createElement("div");
+  friendEl.className = "timestamp";
+  postedTimeEl.innerText = post.timestamp;
+
   const postEl = document.createElement("div");
   postEl.className = "post";
   postEl.innerText = post.text;
   postEl.append(friendEl);
+  postEl.append(postedTimeEl);
   return postEl;
 }
 
