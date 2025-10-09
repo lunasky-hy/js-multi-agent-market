@@ -53,6 +53,19 @@ function createPostElement(post) {
   return postEl;
 }
 
+function newsSubmit(e) {
+  e.preventDefault();
+  console.log(e.target.post.value);
+  const obj = {
+    friend: 'sample',
+    text: e.target.post.value,
+    feeling: e.target.feeling.value,
+    image: '',
+    timestamp: new Date(),
+  };
+  window.bacefook.addPost(obj);
+}
+
 window.addEventListener("load", () => {
   // This is a check to see if there's a username stored
   let username = localStorage.getItem("username");
@@ -62,8 +75,16 @@ window.addEventListener("load", () => {
     localStorage.setItem("username", username);
   }
 
+  window.bacefook.feelings.forEach((f) => {
+    const optionElem = document.createElement("option");
+    optionElem.value = f;
+    optionElem.innerText = f;
+    document.querySelector("#feedForm > select").appendChild(optionElem);
+  });
+
   feedUpdated();
-  document.getElementById("feed-update-btn").addEventListener('click', feedUpdated);
+  document.getElementById("feedUpdateBtn").addEventListener('click', feedUpdated);
+  document.getElementById("feedForm").addEventListener('submit', newsSubmit);
 });
 
 window.addEventListener("feedupdated", feedUpdated);

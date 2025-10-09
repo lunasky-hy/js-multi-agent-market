@@ -11,8 +11,18 @@
     <script src="app.js"></script>
   </head>
   <body>
+    <div>
+      <h1>New Post!</h1>
+      <form id="feedForm" onsubmit="">
+        <input name="post" type="text" placeholder="つぶやき" required />
+        <select name="feeling">
+          <option value="">あなたの感情は？</option>
+        </select>
+        <input type="submit" value="投稿！" />
+      </form>
+    </div>
     <h1>Bacefook Newsfeed</h1>
     <div id="newsfeed"></div>
-    <button id="feed-update-btn">更新</button>
+    <button id="feedUpdateBtn">更新</button>
   </body>
 </html>

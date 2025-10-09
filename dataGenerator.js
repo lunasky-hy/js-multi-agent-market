@@ -119,6 +119,7 @@
     '',
   ];
   const images = ["", "add-images-here.png"];
+  bacefook.feelings = feelings;
 
   const generateRandomText = () => {
     return [
@@ -145,10 +146,12 @@
 
   const addPost = (obj) => {
     const friend = obj.friend;
+    if (!bacefook.friends[friend]) bacefook.friends[friend] = [];
     bacefook.friends[friend].push(obj);
     bacefook.newsfeed.push(obj);
     dispatchEvent(new CustomEvent('feedupdated', { length: bacefook.newsfeed.length }));
   };
+  bacefook.addPost = addPost;
 
   const createPost = (timeOffset) => {
     const newPost = generatePostObj(timeOffset);
