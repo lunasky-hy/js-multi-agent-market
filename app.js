@@ -1,4 +1,5 @@
 function feedUpdated() {
+  console.log('updated');
   const containerEl = document.querySelector("#newsfeed");
   const displayedFeeds = document.querySelectorAll('#newsfeed > div');
 
@@ -39,6 +40,7 @@ window.addEventListener("load", () => {
   }
 
   feedUpdated();
+  document.getElementById("feed-update-btn").addEventListener('click', feedUpdated);
 });
 
 window.addEventListener("feedupdated", feedUpdated);
