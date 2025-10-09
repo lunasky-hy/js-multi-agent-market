@@ -118,7 +118,7 @@
     'excited',
     '',
   ];
-  const images = [];
+  const images = ["", "add-images-here.png"];
 
   const generateRandomText = () => {
     return [

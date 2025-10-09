@@ -19,24 +19,33 @@ function feedUpdated() {
 }
 
 function createPostElement(post) {
-  const friendEl = document.createElement("div");
-  friendEl.className = "friend";
-  friendEl.innerText = post.friend;
+  const postEl = document.createElement("div");
+  postEl.className = "post";
+  postEl.innerText = post.text;
+
+  if (post.image) {
+    const imageEl = document.createElement("img");
+    imageEl.src = "images/" + post.image;
+    imageEl.height = 50;
+    imageEl.alt = post.image;
+    postEl.appendChild(imageEl);
+  }
 
   const feelingEl = document.createElement("div");
   feelingEl.className = "feeling";
   feelingEl.innerText = post.feeling;
+  postEl.append(feelingEl);
+
+  const friendEl = document.createElement("div");
+  friendEl.className = "friend";
+  friendEl.innerText = post.friend;
+  postEl.append(friendEl);
 
   const postedTimeEl = document.createElement("div");
   postedTimeEl.className = "timestamp";
   postedTimeEl.innerText = post.timestamp;
-
-  const postEl = document.createElement("div");
-  postEl.className = "post";
-  postEl.innerText = post.text;
-  postEl.append(feelingEl);
-  postEl.append(friendEl);
   postEl.append(postedTimeEl);
+
   return postEl;
 }
 
