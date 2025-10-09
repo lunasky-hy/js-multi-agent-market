@@ -1,3 +1,34 @@
+function feedUpdated() {
+  const containerEl = document.querySelector("#newsfeed");
+  const displayedFeeds = document.querySelectorAll('#newsfeed > div');
+
+  if (displayedFeeds.length === 0) {
+    containerEl.appendChild(createPostElement(bacefook.newsfeed[0]));
+    feedUpdated();
+    return;
+  }
+  let latestPostElem = displayedFeeds[0];
+
+  for (let index = displayedFeeds.length; index < bacefook.newsfeed.length; index ++) {
+    const post = bacefook.newsfeed[index];
+    const postElem = createPostElement(post);
+    latestPostElem.parentNode.insertBefore(postElem, latestPostElem);
+    latestPostElem = postElem;
+  }
+}
+
+function createPostElement(post) {
+  const friendEl = document.createElement("div");
+  friendEl.className = "friend";
+  friendEl.innerText = post.friend;
+
+  const postEl = document.createElement("div");
+  postEl.className = "post";
+  postEl.innerText = post.text;
+  postEl.append(friendEl);
+  return postEl;
+}
+
 window.addEventListener("load", () => {
   // This is a check to see if there's a username stored
   let username = localStorage.getItem("username");
@@ -7,20 +38,7 @@ window.addEventListener("load", () => {
     localStorage.setItem("username", username);
   }
 
-  const containerEl = document.querySelector("#newsfeed");
-
-  // This makes things appear
-  for (let index = bacefook.newsfeed.length - 1; index >= 0; index--) {
-    const post = bacefook.newsfeed[index];
-
-    const friendEl = document.createElement("div");
-    friendEl.className = "friend";
-    friendEl.innerText = post.friend;
-
-    const postEl = document.createElement("div");
-    postEl.innerText = post.text;
-    postEl.append(friendEl);
-
-    containerEl.append(postEl);
-  }
+  feedUpdated();
 });
+
+window.addEventListener("feedupdated", feedUpdated);

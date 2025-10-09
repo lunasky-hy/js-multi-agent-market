@@ -147,6 +147,7 @@
     const friend = obj.friend;
     bacefook.friends[friend].push(obj);
     bacefook.newsfeed.push(obj);
+    dispatchEvent(new CustomEvent('feedupdated', { length: bacefook.newsfeed.length }));
   };
 
   const createPost = (timeOffset) => {
