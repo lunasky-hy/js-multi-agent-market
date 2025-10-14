@@ -1,3 +1,14 @@
+const agentNames = [
+  "AgentX",
+  "AgentY",
+  "AgentZ",
+  "AgentA",
+  "AgentB",
+  "AgentC",
+  "AgentD",
+  "AgentE",
+];
+
 class Agent {
   name = "";
   id = 0;
@@ -8,7 +19,7 @@ class Agent {
   }
 
   run() {
-    game.addMessage(createRequest(this.id, game.items.steel, 1, 1));
+    game.addMessage(putupMessage(this.id, items[0], items[0].basePrice, 1));
     setTimeout(() => this.run(), 3000 + Math.random() * 10000);
     console.log(this.name, "run");
   }

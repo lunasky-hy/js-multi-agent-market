@@ -1,29 +1,29 @@
 (() => {
   window.game = {};
   game = window.game;
+  game.items = items;
 
-  game.items = {
-    steel: "steel",
-    apple: "apple",
-    pine: " pine",
-    cloth: "cloth",
-  };
+  game.agentNames = agentNames;
 
-  game.agentNames = [
-    "agentX",
-    "agentY",
-    "agentZ",
-    "agentA",
-    "agentB",
-    "agentC",
-    "agentD",
-    "agentE",
-  ];
-  game.messages = [];
+  game.messages = (() => {
+    const messages = [];
+    return {
+      get: () => {
+        return messages; // 全てのメッセージ（返し値は整形すること）
+      },
+      add: (obj) => {
+        messages.push(obj); // メッセージの追加
+        dispatchEvent(new CustomEvent("feedupdated"));
+      },
+      dealmsg: () => {
+        return messages; // オープンな売却希望
+      },
+    };
+  })();
+
   game.addMessage = function (msgObj) {
-    game.messages.push(msgObj);
-    console.log(game.messages);
-    dispatchEvent(new CustomEvent("feedupdated"));
+    game.messages.add(msgObj);
+    console.log(game.messages.get());
   };
 
   const initialize = () => {

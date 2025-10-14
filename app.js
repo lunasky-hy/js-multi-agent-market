@@ -6,20 +6,17 @@ function feedUpdated() {
   console.log("updated");
   const containerEl = document.querySelector("#newsfeed");
   const displayedFeeds = document.querySelectorAll("#newsfeed > div");
+  const msgs = game.messages.get();
 
   if (displayedFeeds.length === 0) {
-    containerEl.appendChild(createMsgElement(game.messages[0]));
+    containerEl.appendChild(createMsgElement(msgs[0]));
     feedUpdated();
     return;
   }
   let latestMsgElem = displayedFeeds[0];
 
-  for (
-    let index = displayedFeeds.length;
-    index < game.messages.length;
-    index++
-  ) {
-    const msg = game.messages[index];
+  for (let index = displayedFeeds.length; index < msgs.length; index++) {
+    const msg = msgs[index];
     const msgElem = createMsgElement(msg);
     latestMsgElem.parentNode.insertBefore(msgElem, latestMsgElem);
     latestMsgElem = msgElem;
@@ -30,7 +27,7 @@ function createMsgElement(msg) {
   console.log(msg);
   const msgEl = document.createElement("div");
   msgEl.className = "post";
-  msgEl.innerText = `${msg.action}: ${msg.itemId} x ${msg.num}`;
+  msgEl.innerText = `${msg.action}: ${msg.itemId.name} Price: ${msg.price}`;
 
   const feelingEl = document.createElement("div");
   feelingEl.className = "feeling";
