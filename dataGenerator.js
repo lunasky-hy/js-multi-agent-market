@@ -4,11 +4,11 @@
   There is no need to touch the code in here until you get to basic requirement #4,
   but please check it out to familiarize yourself beforehand.
 */
-(() => {
+() => {
   window.bacefook = {};
   bacefook.newsfeed = [];
   bacefook.friends = {};
-  bacefook.friendNames = ['hanako', 'taro', 'yuko', 'jiro', 'hikaru'];
+  bacefook.friendNames = ["hanako", "taro", "yuko", "jiro", "hikaru"];
   bacefook.friendNames.forEach((name) => {
     bacefook.friends[name] = [];
   });
@@ -20,103 +20,103 @@
   };
 
   const starters = [
-    'totally just',
-    'just',
-    'completely',
-    'waaaaah! i',
-    'i just',
-    'a salaryman',
-    'a salaryman',
-    'yesterday I',
-    'a ninja',
-    'my boss',
+    "totally just",
+    "just",
+    "completely",
+    "waaaaah! i",
+    "i just",
+    "a salaryman",
+    "a salaryman",
+    "yesterday I",
+    "a ninja",
+    "my boss",
   ];
   const verbs = [
-    'ate',
-    'drank',
-    'threw up in',
-    'refactored',
-    'iterated on',
-    'thought about',
-    'threw up on',
-    'saw',
-    'walked to',
-    'got lost in',
-    'walked into',
-    'googled',
-    'drove',
-    'ran to',
-    'worked on',
-    'slept on',
-    'slept in',
+    "ate",
+    "drank",
+    "threw up in",
+    "refactored",
+    "iterated on",
+    "thought about",
+    "threw up on",
+    "saw",
+    "walked to",
+    "got lost in",
+    "walked into",
+    "googled",
+    "drove",
+    "ran to",
+    "worked on",
+    "slept on",
+    "slept in",
   ];
   const fillers = [
-    'my',
-    'your',
-    'his',
-    'her',
-    'my favorite',
-    'a beautiful',
-    'a delicious',
-    'that',
-    'this',
-    'an interesting',
-    '',
-    'the best',
-    'the greatest',
-    'a delightful',
+    "my",
+    "your",
+    "his",
+    "her",
+    "my favorite",
+    "a beautiful",
+    "a delicious",
+    "that",
+    "this",
+    "an interesting",
+    "",
+    "the best",
+    "the greatest",
+    "a delightful",
   ];
   const nouns = [
-    'DIG',
-    'restaurant',
-    'omakase',
-    'hitomedia',
-    'family mart',
-    'private jet',
-    'mama',
-    'lawsons',
-    'conbini',
-    'whisky',
-    'onigiri',
-    'car',
-    'food',
-    'house',
-    'toilet',
-    'tokyo',
-    'city',
-    'iphone',
-    'google',
-    'unicorn',
-    'mess',
-    'pirate ship',
-    'ninja',
+    "DIG",
+    "restaurant",
+    "omakase",
+    "hitomedia",
+    "family mart",
+    "private jet",
+    "mama",
+    "lawsons",
+    "conbini",
+    "whisky",
+    "onigiri",
+    "car",
+    "food",
+    "house",
+    "toilet",
+    "tokyo",
+    "city",
+    "iphone",
+    "google",
+    "unicorn",
+    "mess",
+    "pirate ship",
+    "ninja",
   ];
   const hashtags = [
-    '#DIG',
-    '#techlife',
-    '#toyota',
-    '#tokyo',
-    '#japan',
-    '#interesting',
-    '#til',
-    '#lol',
-    '#tgifriday',
-    '#hashtags',
-    '#japanlife',
-    '#oops',
-    '',
+    "#DIG",
+    "#techlife",
+    "#toyota",
+    "#tokyo",
+    "#japan",
+    "#interesting",
+    "#til",
+    "#lol",
+    "#tgifriday",
+    "#hashtags",
+    "#japanlife",
+    "#oops",
+    "",
   ];
   const feelings = [
-    'happy',
-    'smug',
-    'lovestruck',
-    'gross',
-    'scared',
-    'tired',
-    'angry',
-    'frustrated',
-    'excited',
-    '',
+    "happy",
+    "smug",
+    "lovestruck",
+    "gross",
+    "scared",
+    "tired",
+    "angry",
+    "frustrated",
+    "excited",
+    "",
   ];
   const images = ["", "add-images-here.png"];
   bacefook.feelings = feelings;
@@ -128,12 +128,14 @@
       getRandomElement(fillers),
       getRandomElement(nouns),
       getRandomElement(hashtags),
-    ].join(' ');
+    ].join(" ");
   };
 
   const generatePostObj = (timeOffset) => {
     // if an offset is provided, make the timestamp that much older, otherwise just use the current time
-    const timestamp = timeOffset ? new Date(new Date().getTime() - timeOffset) : new Date();
+    const timestamp = timeOffset
+      ? new Date(new Date().getTime() - timeOffset)
+      : new Date();
 
     return {
       friend: getRandomElement(bacefook.friendNames),
@@ -149,7 +151,9 @@
     if (!bacefook.friends[friend]) bacefook.friends[friend] = [];
     bacefook.friends[friend].push(obj);
     bacefook.newsfeed.push(obj);
-    dispatchEvent(new CustomEvent('feedupdated', { length: bacefook.newsfeed.length }));
+    dispatchEvent(
+      new CustomEvent("feedupdated", { length: bacefook.newsfeed.length })
+    );
   };
   bacefook.addPost = addPost;
 
@@ -169,5 +173,10 @@
     setTimeout(scheduler, (3 + Math.random() * 5) * 1000); // generate a new post every 3 to 8 seconds
   };
 
+  const displayUsername = () => {
+    const name = localStorage.getItem("username");
+  };
+  displayUsername();
+
   scheduler();
-})();
+};
