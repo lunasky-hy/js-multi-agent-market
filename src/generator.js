@@ -2,7 +2,6 @@
   window.game = {};
   game = window.game;
   game.items = items;
-
   game.agentNames = agentNames;
 
   game.messages = (() => {

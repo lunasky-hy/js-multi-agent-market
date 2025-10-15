@@ -4,6 +4,7 @@
  * @param {string} action アクション文字列(request, response, success, delete)
  * @param {string} itemId アイテムID
  * @param {number} price 単価
+ * @param {number} num 個数
  * @param {number} feeling 感情ID
  * @param {number} messageId 関連メッセージID
  * @returns メッセージオブジェクト
@@ -13,6 +14,7 @@ function createCommunicateMessage(
   action,
   itemId,
   price,
+  num,
   feeling,
   messageId
 ) {
@@ -22,6 +24,7 @@ function createCommunicateMessage(
     action,
     itemId,
     price,
+    num,
     feeling,
     messageId,
     timestamp: new Date(),
@@ -36,12 +39,13 @@ function createCommunicateMessage(
  * @param {number} feeling
  * @returns メッセージオブジェクト
  */
-function putupMessage(from, itemId, price, feeling) {
+function putupMessage(from, itemId, price, num, feeling) {
   return createCommunicateMessage(
     from,
     "sell",
     itemId,
     price,
+    num,
     feeling,
     undefined
   );
@@ -52,16 +56,18 @@ function putupMessage(from, itemId, price, feeling) {
  * @param {number} from
  * @param {string} itemId
  * @param {number} price
+ * @param {number} num
  * @param {number} feeling
  * @param {object} putupMsg
  * @returns メッセージオブジェクト
  */
-function buyMessage(from, itemId, price, feeling, putupMsg) {
+function buyMessage(from, itemId, feeling, putupMsg) {
   return createCommunicateMessage(
     from,
     "buy",
     itemId,
-    price,
+    putupMsg.price,
+    putupMsg.num,
     feeling,
     putupMsg.id
   );

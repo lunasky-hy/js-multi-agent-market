@@ -146,3 +146,14 @@ const items = [
     description: "レンガ造りの家を建てるための豪華なキット。非常に高価。",
   },
 ];
+
+const itemGetter = (() => {
+  const dict = {};
+
+  return (itemId) => {
+    if (!dict[itemId]) {
+      dict[itemId] = items.find((it) => it.id === itemId);
+    }
+    return dict[itemId];
+  };
+})();

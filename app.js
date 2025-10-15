@@ -27,12 +27,14 @@ function createMsgElement(msg) {
   console.log(msg);
   const msgEl = document.createElement("div");
   msgEl.className = "post";
-  msgEl.innerText = `${msg.action}: ${msg.itemId.name} Price: ${msg.price}`;
+  msgEl.innerText = `${msg.action}: ${itemGetter(msg.itemId).name} Price: ${
+    msg.price
+  }`;
 
-  const feelingEl = document.createElement("div");
-  feelingEl.className = "feeling";
-  feelingEl.innerText = msg.feeling;
-  msgEl.append(feelingEl);
+  // const feelingEl = document.createElement("div");
+  // feelingEl.className = "feeling";
+  // feelingEl.innerText = msg.feeling;
+  // msgEl.append(feelingEl);
 
   const fromEl = document.createElement("div");
   fromEl.innerText = game.agentNames[msg.from];
