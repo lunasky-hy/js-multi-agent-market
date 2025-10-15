@@ -2,18 +2,18 @@ const agentNames = [
   "AgentX",
   "AgentY",
   "AgentZ",
-  "AgentA",
-  "AgentB",
-  "AgentC",
-  "AgentD",
-  "AgentE",
+  // "AgentA",
+  // "AgentB",
+  // "AgentC",
+  // "AgentD",
+  // "AgentE",
 ];
 
 class Agent {
   id = 0;
   name = "";
   funds = 100;
-  assets = { food: 20, cotton: 3 };
+  assets = { food: 20 };
   stock = {};
   reputationScore = 50;
   status = "active";
@@ -27,30 +27,30 @@ class Agent {
       Math.floor(Math.random() * 100) % specialties.length
     ];
     this.assets[this.specialty] ??= 2;
-    console.log(this);
   }
 
   run() {
+    if (this.status === "starved") return;
     this.funds += 5;
     this.assets.food--;
     if (this.assets.food < 0) {
       this.status = "starved";
       return;
     }
-    console.log(this);
 
     if (Math.random() * 100 > itemGetter(this.specialty))
       this.assets[this.specialty] += parseInt(Math.random() * 3) + 1;
 
     this.actions();
 
-    setTimeout(() => this.run(), 10000 + Math.random() * 10000);
+    setTimeout(() => this.run(), 1000 + Math.random() * 1000);
   }
 
   actions() {
     // buy food
     if (this.assets.food < 5) {
       if (this.buy("food")) return;
+      else this.getFood();
     }
 
     // craft
@@ -66,8 +66,22 @@ class Agent {
     }
 
     // buy
+    const remain2items = needsMaterialForCraft.filter(
+      (needByItem) => needByItem.materialNum <= 2
+    );
+    const needsItems = [];
+    for (const needsByItem of remain2items) {
+      for (const itemKey in needsByItem.needs) {
+        if (this.buy(itemKey)) return;
+        if (!needsItems.includes(itemKey)) needsItems.push(itemKey);
+      }
+    }
+
     // sell
-    const assetItemIds = Object.keys(this.assets);
+    const assetItemIds = Object.keys(this.assets).filter(
+      (it) => !needsItems.includes(it)
+    );
+    console.log("needsItems", needsItems, "canSellAssetItemIds", assetItemIds);
     const sellAssetId =
       assetItemIds[Math.floor(Math.random() * assetItemIds.length)];
     if (Object.keys(this.stock).length === 0 && this.assets[sellAssetId] > 0) {
@@ -110,7 +124,34 @@ class Agent {
 
   // 毎ターンに取れるアクション / Action method can do every turn.
   buy(itemId) {
-    const dealMsg = window.game.messages.dealmsg();
+    const dealMsgs = window.game.messages.dealmsg();
+
+    const target = dealMsgs.filter((msg) => msg.itemId === itemId);
+    if (target.length === 0) {
+      console.log("buy failed, ", this.id, itemId, target);
+      return false;
+    }
+
+    const targetDeal = target[0]; // より安いものを参照すること。
+    if (targetDeal.price * targetDeal.num > this.funds) {
+      console.log(
+        "buy failed, funds is lower price",
+        this.id,
+        this.funds,
+        target.price * targetDeal.num
+      );
+      return false;
+    }
+
+    this.assets[itemId] += targetDeal.num;
+    this.funds -= targetDeal.price * targetDeal.num;
+    window.game.agent
+      .find((agt) => agt.id === targetDeal.from)
+      .stock.successed();
+
+    console.log(this.name, "buy", itemId);
+    window.game.addMessage(buyMessage(this.id, itemId, 1, targetDeal));
+    return true;
   }
 
   sell(itemId, num) {
@@ -120,13 +161,16 @@ class Agent {
     if (num <= 0) {
       return false;
     }
-
-    console.log(itemGetter(itemId));
+    if (itemId === "food" && this.assets[itemId] - 5 < num) {
+      return false;
+    }
 
     this.stock = {
       itemId: itemId,
+      price: itemGetter(itemId).basePrice,
       num: num,
       successed: () => {
+        this.funds += itemGetter(itemId).basePrice * num;
         this.stock = {};
       },
     };
@@ -146,5 +190,12 @@ class Agent {
     }
     this.assets[craftId] = this.assets[craftId] ? this.assets[craftId] + 1 : 1;
     return true;
+  }
+
+  getFood() {
+    if (this.funds > 30 && this.assets["food"] < 5) {
+      this.funds -= 30;
+      this.assets["food"] += 5;
+    }
   }
 }

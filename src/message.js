@@ -62,7 +62,7 @@ function putupMessage(from, itemId, price, num, feeling) {
  * @returns メッセージオブジェクト
  */
 function buyMessage(from, itemId, feeling, putupMsg) {
-  return createCommunicateMessage(
+  const created = createCommunicateMessage(
     from,
     "buy",
     itemId,
@@ -71,4 +71,7 @@ function buyMessage(from, itemId, feeling, putupMsg) {
     feeling,
     putupMsg.id
   );
+  console.log("buyMessage", from, itemId, putupMsg);
+  window.game.linkMessageId(putupMsg.id, created.id);
+  return created;
 }

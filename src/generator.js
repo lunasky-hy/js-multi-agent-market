@@ -15,14 +15,29 @@
         dispatchEvent(new CustomEvent("feedupdated"));
       },
       dealmsg: () => {
-        return messages; // オープンな売却希望
+        return messages.filter(
+          (msg) => msg.action === "sell" && msg.messageId === undefined
+        ); // オープンな売却希望
+      },
+      getByMsgId: (id) => {
+        return messages.find((msg) => msg.id === id);
+      },
+      update: (id, updated) => {
+        const index = messages.findIndex((msg) => msg.id === id);
+        messages[index] = updated;
       },
     };
   })();
 
   game.addMessage = function (msgObj) {
     game.messages.add(msgObj);
-    console.log(game.messages.get());
+  };
+
+  game.linkMessageId = function (msgId, refId) {
+    console.log("linkMessageId", msgId, refId);
+    const target = game.messages.getByMsgId(msgId);
+    target.messageId = refId;
+    game.messages.update(target.id, target);
   };
 
   const initialize = () => {
