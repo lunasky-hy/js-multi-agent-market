@@ -18,27 +18,47 @@ function feedUpdated() {
   for (let index = displayedFeeds.length; index < msgs.length; index++) {
     const msg = msgs[index];
     const msgElem = createMsgElement(msg);
-    latestMsgElem.parentNode.insertBefore(msgElem, latestMsgElem);
-    latestMsgElem = msgElem;
+
+    if (document.getElementById(msg.id)) {
+      continue;
+    }
+
+    if (msg.messageId) {
+      const parentNode = document.getElementById(msg.messageId);
+      console.log(parentNode);
+      parentNode.appendChild(msgElem);
+    } else {
+      latestMsgElem.parentNode.insertBefore(msgElem, latestMsgElem);
+      latestMsgElem = msgElem;
+    }
   }
 }
 
 function createMsgElement(msg) {
-  console.log(msg);
   const msgEl = document.createElement("div");
+  msgEl.id = msg.id;
   msgEl.className = "post";
-  msgEl.innerText = `${msg.action}: ${itemGetter(msg.itemId).name} Price: ${
-    msg.price
-  } x ${msg.num}`;
 
   // const feelingEl = document.createElement("div");
   // feelingEl.className = "feeling";
   // feelingEl.innerText = msg.feeling;
   // msgEl.append(feelingEl);
 
-  const fromEl = document.createElement("div");
-  fromEl.innerText = game.agentNames[msg.from];
+  const fromEl = document.createElement("p");
+  fromEl.className = "post-from";
+  fromEl.innerText = "@" + game.agentNames[msg.from];
   msgEl.append(fromEl);
+
+  const textEl = document.createElement("p");
+  textEl.className = `text-content ${msg.action}`;
+  if (msg.action === "sell") {
+    textEl.innerText = `売却希望: ${itemGetter(msg.itemId).name} 価格: ${
+      msg.price
+    } x ${msg.num} = ${msg.price * msg.num}`;
+  } else {
+    textEl.innerText = `購入します！  価格: ${msg.price * msg.num}`;
+  }
+  msgEl.append(textEl);
 
   const postedTimeEl = document.createElement("div");
   postedTimeEl.className = "timestamp";

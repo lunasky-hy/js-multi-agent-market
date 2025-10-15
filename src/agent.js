@@ -81,7 +81,6 @@ class Agent {
     const assetItemIds = Object.keys(this.assets).filter(
       (it) => !needsItems.includes(it)
     );
-    console.log("needsItems", needsItems, "canSellAssetItemIds", assetItemIds);
     const sellAssetId =
       assetItemIds[Math.floor(Math.random() * assetItemIds.length)];
     if (Object.keys(this.stock).length === 0 && this.assets[sellAssetId] > 0) {
@@ -128,18 +127,11 @@ class Agent {
 
     const target = dealMsgs.filter((msg) => msg.itemId === itemId);
     if (target.length === 0) {
-      console.log("buy failed, ", this.id, itemId, target);
       return false;
     }
 
     const targetDeal = target[0]; // より安いものを参照すること。
     if (targetDeal.price * targetDeal.num > this.funds) {
-      console.log(
-        "buy failed, funds is lower price",
-        this.id,
-        this.funds,
-        target.price * targetDeal.num
-      );
       return false;
     }
 

@@ -34,7 +34,6 @@
   };
 
   game.linkMessageId = function (msgId, refId) {
-    console.log("linkMessageId", msgId, refId);
     const target = game.messages.getByMsgId(msgId);
     target.messageId = refId;
     game.messages.update(target.id, target);
