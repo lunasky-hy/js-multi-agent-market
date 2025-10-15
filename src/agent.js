@@ -70,11 +70,15 @@ class Agent {
     const assetItemIds = Object.keys(this.assets);
     const sellAssetId =
       assetItemIds[Math.floor(Math.random() * assetItemIds.length)];
-    if (this.assets[sellAssetId] > 0) {
-      this.sell(
-        sellAssetId,
-        Math.floor(Math.random() * this.assets[sellAssetId])
-      );
+    if (Object.keys(this.stock).length === 0 && this.assets[sellAssetId] > 0) {
+      if (
+        this.sell(
+          sellAssetId,
+          Math.floor(Math.random() * this.assets[sellAssetId])
+        )
+      ) {
+        return;
+      }
     }
   }
 
@@ -101,7 +105,6 @@ class Agent {
       });
     }
 
-    if (this.id === 0) console.log(needsItems);
     return needsItems;
   }
 
@@ -111,14 +114,17 @@ class Agent {
   }
 
   sell(itemId, num) {
-    if (this.stock.itemId) {
-      return;
+    if (this.stock.itemId !== undefined) {
+      return false;
+    }
+    if (num <= 0) {
+      return false;
     }
 
     console.log(itemGetter(itemId));
 
     this.stock = {
-      id: itemId,
+      itemId: itemId,
       num: num,
       successed: () => {
         this.stock = {};

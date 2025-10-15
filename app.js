@@ -29,7 +29,7 @@ function createMsgElement(msg) {
   msgEl.className = "post";
   msgEl.innerText = `${msg.action}: ${itemGetter(msg.itemId).name} Price: ${
     msg.price
-  }`;
+  } x ${msg.num}`;
 
   // const feelingEl = document.createElement("div");
   // feelingEl.className = "feeling";
