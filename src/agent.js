@@ -16,7 +16,7 @@ class Agent {
   id = 0;
   name = "";
   funds = 300;
-  assets = { food: 50 };
+  assets = { food: 20 };
   stock = undefined;
   reputationScore = 50;
   status = "active";
@@ -179,8 +179,6 @@ class Agent {
       if (!targeAgentStock.stock) return false;
       targeAgentStock.stock.successed();
     }
-
-    console.log(this.name, "buy", itemId);
     window.game.addMessage(buyMessage(this.id, itemId, 1, targetDeal));
     return true;
   }
@@ -190,15 +188,19 @@ class Agent {
     const sellable = [];
 
     for (const [key, val] of Object.entries(this.assets)) {
+      const sellableItem = { key: key };
       if (key === "food") {
-        sellable.push({ key: "food", num: val - 20 });
+        sellableItem.num = val - 20;
       } else if (key === this.specialty) {
-        sellable.push({ key: key, num: val - 5 });
+        sellableItem.num = val - 5;
       } else if (Object.keys(craftTarget.recipe).includes(key)) {
-        sellable.push({ key: key, num: val - craftTarget.recipe[key] });
+        sellableItem.num = val - craftTarget.recipe[key];
       } else {
-        sellable.push({ key: key, num: val });
+        sellableItem.num = val;
       }
+      sellableItem.num = sellableItem.num > 10 ? 10 : sellableItem.num;
+      sellableItem.price = itemGetter(key).basePrice * sellableItem.num;
+      sellable.push(sellableItem);
     }
 
     return sellable;
