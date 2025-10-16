@@ -5,33 +5,27 @@ dayjs.extend(window.dayjs_plugin_relativeTime);
 function feedUpdated() {
   console.log("updated");
   const containerEl = document.querySelector("#newsfeed");
-  const displayedFeeds = document.querySelectorAll("#newsfeed > article");
+  while (containerEl.firstChild)
+    containerEl.removeChild(containerEl.firstChild);
+
+  // const displayedFeeds = document.querySelectorAll("#newsfeed > article");
   const msgs = game.messages.get();
 
-  if (displayedFeeds.length === 0) {
-    containerEl.appendChild(createMsgElement(msgs[0]));
-    feedUpdated();
-    return;
-  }
-  let latestMsgElem = displayedFeeds[0];
+  msgs
+    .filter((msg) => msg.action === "sell")
+    .reverse()
+    .forEach((sellmsg) => {
+      containerEl.appendChild(createMsgElement(sellmsg));
+    });
 
-  for (let index = displayedFeeds.length; index < msgs.length; index++) {
-    const msg = msgs[index];
-    const msgElem = createMsgElement(msg);
-
-    if (document.getElementById(msg.id)) {
-      continue;
-    }
-
-    if (msg.action === "buy") {
-      const parentNode = document.getElementById(msg.messageId);
-      console.log(msg, parentNode);
-      parentNode.appendChild(msgElem);
-    } else {
-      latestMsgElem.parentNode.insertBefore(msgElem, latestMsgElem);
-      latestMsgElem = msgElem;
-    }
-  }
+  msgs
+    .filter((msg) => msg.action === "buy")
+    .reverse()
+    .forEach((buymsg) => {
+      document
+        .getElementById(buymsg.messageId)
+        .appendChild(createMsgElement(buymsg));
+    });
 }
 
 function createMsgElement(msg) {
