@@ -92,3 +92,11 @@ p.deal-id {
   color: var(--color-sub-text);
   font-size: small;
 }
+
+.deal-open {
+  border: 1px solid var(--color-primary);
+}
+
+.deal-completed {
+  border: 1px solid var(--color-secondary);
+}

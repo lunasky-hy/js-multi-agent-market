@@ -15,9 +15,11 @@
         dispatchEvent(new CustomEvent("feedupdated"));
       },
       dealmsg: () => {
-        return messages.filter(
+        const openMsgs = messages.filter(
           (msg) => msg.action === "sell" && msg.messageId === undefined
-        ); // オープンな売却希望
+        );
+        // console.log(JSON.stringify(openMsgs));
+        return openMsgs; // オープンな売却希望
       },
       getByMsgId: (id) => {
         return messages.find((msg) => msg.id === id);

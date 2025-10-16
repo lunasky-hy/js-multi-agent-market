@@ -19,7 +19,7 @@ function createCommunicateMessage(
   messageId
 ) {
   return {
-    id: Date.now(),
+    id: Date.now() + "-" + from,
     from,
     action,
     itemId,

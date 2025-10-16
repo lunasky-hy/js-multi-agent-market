@@ -15,16 +15,18 @@ function feedUpdated() {
     .filter((msg) => msg.action === "sell")
     .reverse()
     .forEach((sellmsg) => {
-      containerEl.appendChild(createMsgElement(sellmsg));
+      const sellEl = createMsgElement(sellmsg);
+      sellEl.className = "post deal-open";
+      containerEl.appendChild(sellEl);
     });
 
   msgs
     .filter((msg) => msg.action === "buy")
     .reverse()
     .forEach((buymsg) => {
-      document
-        .getElementById(buymsg.messageId)
-        .appendChild(createMsgElement(buymsg));
+      const sellElem = document.getElementById(buymsg.messageId);
+      sellElem.appendChild(createMsgElement(buymsg));
+      sellElem.className = "post deal-completed";
     });
 }
 

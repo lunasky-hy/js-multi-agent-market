@@ -6,22 +6,23 @@ const agentNames = [
   "AgentB",
   "AgentC",
   "AgentD",
-  "AgentE",
+  // "AgentE",
 ];
 
 const NEEDS_MATERIAL_UPPER = 5;
-const ACTION_COUNT_FOR_TARGET = 10;
+const ACTION_COUNT_FOR_TARGET = 7;
 
 class Agent {
   id = 0;
   name = "";
   funds = 300;
-  assets = { food: 20 };
+  assets = { food: 50 };
   stock = undefined;
   reputationScore = 50;
   status = "active";
   targetProduct = undefined;
   craftRemainTurn = 0;
+  marketRemainTurn = 0;
 
   constructor(name, id) {
     this.name = name;
@@ -29,19 +30,19 @@ class Agent {
 
     const specialties = items.filter((it) => !it.recipe);
     this.specialty = specialties.map((it) => it.id)[id % specialties.length];
-    this.assets[this.specialty] ??= 2;
+    this.assets[this.specialty] = 5;
   }
 
   run() {
-    // if (this.status === "starved") return;
+    if (this.assets.food < 0) {
+      this.status = "starved";
+      return;
+    }
+
     this.funds += 5;
     this.assets.food--;
     this.craftRemainTurn--;
-    // if (this.assets.food < 0) {
-    //   this.status = "starved";
-    //   return;
-    // }
-
+    this.marketRemainTurn--;
     console.log(this.name, this.actions());
 
     setTimeout(() => this.run(), 1000 + Math.random() * 1000);
@@ -80,19 +81,19 @@ class Agent {
 
     // sell
     if (!this.stock) {
-      const assetItemIds = this.sellCandidates();
-      const sellAssetId =
-        assetItemIds[Math.floor(Math.random() * assetItemIds.length)];
-      if (this.assets[sellAssetId] > 0) {
-        if (
-          this.sell(
-            sellAssetId,
-            Math.floor(Math.random() * this.assets[sellAssetId])
-          )
-        ) {
-          return `sell ${sellAssetId}`;
-        }
+      const sellableItems = this.sellCandidates().filter((it) => it.num > 0);
+      const sellAsset =
+        sellableItems[Math.floor(Math.random() * sellableItems.length)];
+      console.log(sellAsset);
+      if (
+        sellAsset &&
+        this.sell(sellAsset.key, Math.floor(Math.random() * sellAsset.num))
+      ) {
+        return `sell ${sellAssetId}`;
       }
+    } else if (this.marketRemainTurn <= 0) {
+      this.cancelPopup();
+      return "cancel popup";
     }
 
     if (Math.random() * 100 > itemGetter(this.specialty).basePrice) {
@@ -124,7 +125,6 @@ class Agent {
     this.targetProduct = targetItem.craftTargetId;
     this.craftRemainTurn = ACTION_COUNT_FOR_TARGET;
 
-    console.log(this.name, JSON.stringify(targetItem), JSON.stringify(this));
     return true;
   }
 
@@ -187,41 +187,68 @@ class Agent {
   }
 
   sellCandidates() {
-    const dontSellItem = Object.keys(itemGetter(this.targetProduct).recipe);
-    if (this.assets.food < 10) {
-      dontSellItem.push("food");
-    }
-    if (this.assets[this.specialty] < 5) {
-      dontSellItem.push(this.specialty);
-    }
+    const craftTarget = itemGetter(this.targetProduct);
+    const sellable = [];
 
-    return Object.keys(this.assets).filter((i) => !dontSellItem.includes(i));
+    for (const [key, val] of Object.entries(this.assets)) {
+      if (key === "food") {
+        sellable.push({ key: "food", num: val - 20 });
+      } else if (key === this.specialty) {
+        sellable.push({ key: key, num: val - 5 });
+      } else if (Object.keys(craftTarget.recipe).includes(key)) {
+        sellable.push({ key: key, num: val - craftTarget.recipe[key] });
+      } else {
+        sellable.push({ key: key, num: val });
+      }
+    }
+    console.log(JSON.stringify(sellable));
+
+    return sellable;
   }
 
   sell(itemId, num) {
-    if (this.stock !== undefined) {
+    if (!!this.stock) {
       return false;
     }
     if (num <= 0) {
       return false;
     }
-    if (itemId === "food" && this.assets["food"] < 20) {
-      return false;
-    }
+
+    console.log("sell", itemId, num);
 
     this.stock = {
       itemId: itemId,
       price: itemGetter(itemId).basePrice,
       num: num,
+      msgId: undefined,
       successed: () => {
         this.funds += itemGetter(itemId).basePrice * num;
         this.stock = undefined;
       },
     };
     this.assets[itemId] -= num;
-    window.game.addMessage(
-      putupMessage(this.id, itemId, itemGetter(itemId).basePrice, num, 0)
+
+    const putupmsg = putupMessage(
+      this.id,
+      itemId,
+      itemGetter(itemId).basePrice,
+      num,
+      0
     );
+    window.game.addMessage(putupmsg);
+    this.stock.msgId = putupmsg.id;
+
+    this.marketRemainTurn = 10;
+  }
+
+  cancelPopup() {
+    if (!this.stock) return;
+    const dealmsg = window.game.messages.getByMsgId(this.stock.msgId);
+    window.game.addMessage(buyMessage(this.id, this.stock.itemId, 0, dealmsg));
+    this.assets[this.stock.itemId] += this.stock.num;
+    this.stock.successed();
+
+    console.log("cancelPopup", JSON.stringify(this.stock));
   }
 
   craft(craftId) {
@@ -248,9 +275,8 @@ class Agent {
   }
 
   getFood() {
-    if (this.funds > 70 && this.assets["food"] < 5) {
-      this.funds -= 70;
-      this.assets["food"] += 5;
+    if (this.assets["food"] < 5) {
+      this.assets["food"] += 20;
     }
   }
 }
