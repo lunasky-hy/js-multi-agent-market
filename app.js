@@ -45,7 +45,11 @@ function createMsgElement(msg) {
 
   const fromEl = document.createElement("span");
   fromEl.className = "post-from";
-  fromEl.innerText = "@" + game.agentNames[msg.from];
+  fromEl.innerText =
+    "@" +
+    (msg.from < 0
+      ? localStorage.getItem("username")
+      : game.agentNames[msg.from]);
   msgHeadEl.append(fromEl);
 
   const postedTimeEl = document.createElement("span");
@@ -76,19 +80,6 @@ function createMsgElement(msg) {
   return msgEl;
 }
 
-function newsSubmit(e) {
-  e.preventDefault();
-  console.log(e.target.post.value);
-  const obj = {
-    friend: "sample",
-    text: e.target.post.value,
-    feeling: e.target.feeling.value,
-    image: "",
-    timestamp: new Date(),
-  };
-  window.bacefook.addPost(obj);
-}
-
 window.addEventListener("load", () => {
   // This is a check to see if there's a username stored
   let username = localStorage.getItem("username");
@@ -97,6 +88,7 @@ window.addEventListener("load", () => {
     username = window.prompt("What is your name?");
     localStorage.setItem("username", username);
   }
+  document.getElementById("username").innerText = username;
 
   // window.bacefook.feelings.forEach((f) => {
   //   const optionElem = document.createElement("option");
@@ -108,7 +100,20 @@ window.addEventListener("load", () => {
   // document
   //   .getElementById("feedUpdateBtn")
   //   .addEventListener("click", feedUpdated);
-  // document.getElementById("feedForm").addEventListener("submit", newsSubmit);
+  document.getElementById("post-form").addEventListener("submit", newsSubmit);
 });
 
 window.addEventListener("feedupdated", feedUpdated);
+document.addEventListener("DOMContentLoaded", function () {
+  items
+    .filter((it) => !finalProducts.includes(it.id))
+    .forEach((it) => {
+      const optionElem = document.createElement("option");
+      optionElem.value = it.id;
+      optionElem.innerText = it.name;
+      document.querySelector("select").appendChild(optionElem);
+    });
+
+  var elems = document.querySelectorAll("select");
+  var instances = M.FormSelect.init(elems, {});
+});

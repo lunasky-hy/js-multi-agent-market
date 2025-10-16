@@ -10,6 +10,23 @@
   --color-sub-text: rgb(134, 142, 161);
 }
 
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 100%;
+  color: inherit;
+}
+
 .google-sans-code-font {
   font-family: "Google Sans Code", monospace;
   font-optical-sizing: auto;
@@ -99,4 +116,29 @@ p.deal-id {
 
 .deal-completed {
   border: 1px solid var(--color-secondary);
+}
+
+div#post-form-container {
+  background-color: var(--card-background-color-dark);
+  padding: 1.5em;
+  margin: 0.5em;
+  margin-bottom: 2em;
+  border: 1px solid var(--divider-line-color);
+  border-radius: 1em;
+}
+
+h2.post-form-title {
+  color: var(--color-light);
+  font-size: 1.5em;
+  margin-bottom: 0.4em;
+}
+
+form.row {
+  display: flex;
+  margin-top: 2em;
+  margin-bottom: 0;
+}
+
+form > div {
+  margin: 1em;
 }

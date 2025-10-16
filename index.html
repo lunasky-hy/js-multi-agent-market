@@ -7,18 +7,24 @@
     <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.6/locale/en.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dayjs@1/plugin/utc.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dayjs@1/plugin/relativeTime.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+
     <script src="src/item.js"></script>
     <script src="src/message.js"></script>
     <script src="src/agent.js"></script>
     <script src="src/generator.js"></script>
     <script src="src/userform.js"></script>
     <script src="app.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css"
+    />
     <link rel="stylesheet" href="index.css" />
   </head>
   <body>
     <header>
       <p class="title">Bacefook Market</p>
-      <p class="username">What's Your Name?</p>
+      <p class="username" id="username">What's Your Name?</p>
     </header>
     <!-- <h1>New Post!</h1>
     <form id="feedForm" onsubmit="">
@@ -29,9 +35,30 @@
       <input type="submit" value="投稿！" />
     </form> -->
     <main>
-      <form id="form">
-        <select></select>
-      </form>
+      <div id="post-form-container">
+        <h2 class="post-form-title">Post to Market</h2>
+        <form id="post-form" class="row s12">
+          <div class="input-field col s5">
+            <select name="materialId" id="popup-materialId">
+              <option value="">--素材を選択--</option>
+            </select>
+            <label>出品する素材</label>
+          </div>
+          <div class="input-field col s3">
+            <input type="number" name="popupNum" id="popup-num" value="1" />
+            <label>個数（１０個まで）</label>
+          </div>
+          <div class="input-field col s3">
+            <input
+              type="submit"
+              name="submit"
+              id="post-submit"
+              value="投稿"
+              class="waves-effect waves-light btn"
+            />
+          </div>
+        </form>
+      </div>
       <div id="newsfeed"></div>
     </main>
   </body>

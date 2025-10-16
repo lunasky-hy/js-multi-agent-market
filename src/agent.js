@@ -6,7 +6,7 @@ const agentNames = [
   "AgentB",
   "AgentC",
   "AgentD",
-  // "AgentE",
+  "AgentE",
 ];
 
 const NEEDS_MATERIAL_UPPER = 5;
@@ -84,7 +84,6 @@ class Agent {
       const sellableItems = this.sellCandidates().filter((it) => it.num > 0);
       const sellAsset =
         sellableItems[Math.floor(Math.random() * sellableItems.length)];
-      console.log(sellAsset);
       if (
         sellAsset &&
         this.sell(sellAsset.key, Math.floor(Math.random() * sellAsset.num))
@@ -201,7 +200,6 @@ class Agent {
         sellable.push({ key: key, num: val });
       }
     }
-    console.log(JSON.stringify(sellable));
 
     return sellable;
   }
@@ -213,8 +211,9 @@ class Agent {
     if (num <= 0) {
       return false;
     }
-
-    console.log("sell", itemId, num);
+    if (num > 10) {
+      num = 10;
+    }
 
     this.stock = {
       itemId: itemId,
@@ -247,8 +246,6 @@ class Agent {
     window.game.addMessage(buyMessage(this.id, this.stock.itemId, 0, dealmsg));
     this.assets[this.stock.itemId] += this.stock.num;
     this.stock.successed();
-
-    console.log("cancelPopup", JSON.stringify(this.stock));
   }
 
   craft(craftId) {
@@ -263,7 +260,6 @@ class Agent {
       this.assets[key] -= craftItem.recipe[key];
     }
     this.assets[craftId] = this.assets[craftId] ? this.assets[craftId] + 1 : 1;
-    console.log(this.name, this.targetProduct);
     this.targetProduct = undefined;
 
     if (finalProducts.includes(craftId)) {
