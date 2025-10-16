@@ -40,7 +40,7 @@ function createCommunicateMessage(
  * @returns メッセージオブジェクト
  */
 function putupMessage(from, itemId, price, num, feeling) {
-  return createCommunicateMessage(
+  const msg = createCommunicateMessage(
     from,
     "sell",
     itemId,
@@ -49,6 +49,8 @@ function putupMessage(from, itemId, price, num, feeling) {
     feeling,
     undefined
   );
+  console.log("putupMessage", JSON.stringify(msg));
+  return msg;
 }
 
 /**
@@ -71,7 +73,7 @@ function buyMessage(from, itemId, feeling, putupMsg) {
     feeling,
     putupMsg.id
   );
-  console.log("buyMessage", from, itemId, putupMsg);
+  console.log("putupMessage", JSON.stringify(created));
   window.game.linkMessageId(putupMsg.id, created.id);
   return created;
 }

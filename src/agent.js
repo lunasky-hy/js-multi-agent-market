@@ -137,9 +137,11 @@ class Agent {
 
     this.assets[itemId] += targetDeal.num;
     this.funds -= targetDeal.price * targetDeal.num;
-    window.game.agent
-      .find((agt) => agt.id === targetDeal.from)
-      .stock.successed();
+    const targeAgentStock = window.game.agent.find(
+      (agt) => agt.id === targetDeal.from
+    ).stock;
+    if (Object.keys(targeAgentStock).length === 0) return;
+    targeAgentStock.successed();
 
     console.log(this.name, "buy", itemId);
     window.game.addMessage(buyMessage(this.id, itemId, 1, targetDeal));

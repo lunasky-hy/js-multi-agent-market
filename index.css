@@ -1,3 +1,94 @@
-.post {
-  margin: 1em;
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&family=Zen+Kaku+Gothic+Antique&display=swap");
+
+:root {
+  --background-color-dark: #08161e;
+  --card-background-color-dark: rgba(19, 47, 75, 0.5);
+  --divider-line-color: #575757;
+  --color-light: #eee;
+  --color-primary: rgb(255, 91, 85);
+  --color-secondary: rgb(95, 142, 244);
+  --color-sub-text: rgb(134, 142, 161);
+}
+
+.google-sans-code-font {
+  font-family: "Google Sans Code", monospace;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+body {
+  font-family: "Zen Kaku Gothic Antique", "Segoe UI", Tahoma, Geneva, Verdana,
+    sans-serif;
+  background-color: var(--background-color-dark);
+  color: var(--color-light);
+  margin: 0;
+  padding: 0;
+}
+
+p {
+  margin: 0.2em;
+}
+
+header {
+  display: flex;
+  width: 100%;
+  padding: 1em;
+  background-color: var(--background-color-dark);
+  border-bottom: 2px solid var(--divider-line-color);
+}
+
+header p.title {
+  font-size: 1.5em;
+  font-weight: bold;
+  width: 100%;
+}
+
+header p.username {
+  width: 100%;
+  margin-top: auto;
+  margin-right: 2em;
+  text-align: right;
+}
+
+main {
+  width: 100%;
+  max-width: 800px;
+  margin: 2em auto;
+}
+
+article {
+  background-color: var(--card-background-color-dark);
+  margin: 0.5em;
+  padding: 1.5em 2em;
+  border-radius: 1em;
+}
+
+article div.message-head {
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--divider-line-color);
+}
+
+div.message-head > .post-from {
+  margin-right: 2em;
+}
+
+div.message-head > .timestamp {
+  color: var(--color-sub-text);
+}
+
+article > article {
+  margin: 0;
+  margin-top: 1em;
+  padding: 1.2em;
+}
+
+p.text-content {
+  font-size: large;
+  margin: 0.6em 0;
+}
+
+p.deal-id {
+  color: var(--color-sub-text);
+  font-size: small;
 }

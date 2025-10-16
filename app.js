@@ -5,7 +5,7 @@ dayjs.extend(window.dayjs_plugin_relativeTime);
 function feedUpdated() {
   console.log("updated");
   const containerEl = document.querySelector("#newsfeed");
-  const displayedFeeds = document.querySelectorAll("#newsfeed > div");
+  const displayedFeeds = document.querySelectorAll("#newsfeed > article");
   const msgs = game.messages.get();
 
   if (displayedFeeds.length === 0) {
@@ -23,9 +23,9 @@ function feedUpdated() {
       continue;
     }
 
-    if (msg.messageId) {
+    if (msg.action === "buy") {
       const parentNode = document.getElementById(msg.messageId);
-      console.log(parentNode);
+      console.log(msg, parentNode);
       parentNode.appendChild(msgElem);
     } else {
       latestMsgElem.parentNode.insertBefore(msgElem, latestMsgElem);
@@ -35,7 +35,7 @@ function feedUpdated() {
 }
 
 function createMsgElement(msg) {
-  const msgEl = document.createElement("div");
+  const msgEl = document.createElement("article");
   msgEl.id = msg.id;
   msgEl.className = "post";
 
@@ -44,26 +44,38 @@ function createMsgElement(msg) {
   // feelingEl.innerText = msg.feeling;
   // msgEl.append(feelingEl);
 
-  const fromEl = document.createElement("p");
+  const msgHeadEl = document.createElement("div");
+  msgHeadEl.className = "message-head";
+
+  const fromEl = document.createElement("span");
   fromEl.className = "post-from";
   fromEl.innerText = "@" + game.agentNames[msg.from];
-  msgEl.append(fromEl);
+  msgHeadEl.append(fromEl);
+
+  const postedTimeEl = document.createElement("span");
+  postedTimeEl.className = "timestamp";
+  postedTimeEl.innerText = dayjs(msg.timestamp).fromNow();
+  msgHeadEl.append(postedTimeEl);
 
   const textEl = document.createElement("p");
   textEl.className = `text-content ${msg.action}`;
   if (msg.action === "sell") {
-    textEl.innerText = `売却希望: ${itemGetter(msg.itemId).name} 価格: ${
-      msg.price
-    } x ${msg.num} = ${msg.price * msg.num}`;
+    textEl.innerText = `売却希望: ${itemGetter(msg.itemId).name} 
+    価格: ${msg.price}円 x ${msg.num}個 = ${msg.price * msg.num}円`;
   } else {
     textEl.innerText = `購入します！  価格: ${msg.price * msg.num}`;
   }
+
+  const dealIdEl = document.createElement("p");
+  dealIdEl.className = "deal-id";
+  dealIdEl.innerText = `取引ID：${msg.id}`;
+
+  msgEl.append(msgHeadEl);
   msgEl.append(textEl);
 
-  const postedTimeEl = document.createElement("div");
-  postedTimeEl.className = "timestamp";
-  postedTimeEl.innerText = dayjs(msg.timestamp).fromNow();
-  msgEl.append(postedTimeEl);
+  if (msg.action === "sell") {
+    msgEl.append(dealIdEl);
+  }
 
   return msgEl;
 }

@@ -7,7 +7,6 @@
     <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.6/locale/en.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dayjs@1/plugin/utc.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dayjs@1/plugin/relativeTime.js"></script>
-    <!-- <script src="dataGenerator.js"></script> -->
     <script src="src/item.js"></script>
     <script src="src/message.js"></script>
     <script src="src/agent.js"></script>
@@ -16,17 +15,35 @@
     <link rel="stylesheet" href="index.css" />
   </head>
   <body>
-    <div>
-      <h1>New Post!</h1>
-      <form id="feedForm" onsubmit="">
-        <input name="post" type="text" placeholder="つぶやき" required />
-        <select name="feeling">
-          <option value="">あなたの感情は？</option>
-        </select>
-        <input type="submit" value="投稿！" />
-      </form>
-    </div>
-    <h1>Bacefook Newsfeed</h1>
-    <div id="newsfeed"></div>
+    <header>
+      <p class="title">Bacefook Market</p>
+      <p class="username">What's Your Name?</p>
+    </header>
+    <!-- <h1>New Post!</h1>
+    <form id="feedForm" onsubmit="">
+      <input name="post" type="text" placeholder="つぶやき" required />
+      <select name="feeling">
+        <option value="">あなたの感情は？</option>
+      </select>
+      <input type="submit" value="投稿！" />
+    </form> -->
+    <main>
+      <div id="newsfeed">
+        <!-- <article id="1760578358841" class="post">
+          <div class="message-head">
+            <span class="post-from">@AgentY</span
+            ><span class="timestamp">a few seconds ago</span>
+          </div>
+          <p class="text-content sell">売却希望: 食料 価格: 10 x 4 = 40</p>
+          <article id="1760578374078" class="post">
+            <div class="message-head">
+              <span class="post-from">@AgentY</span
+              ><span class="timestamp">a few seconds ago</span>
+            </div>
+            <p class="text-content buy">購入します！ 価格: 40</p>
+          </article>
+        </article> -->
+      </div>
+    </main>
   </body>
 </html>
