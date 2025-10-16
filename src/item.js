@@ -147,6 +147,17 @@ const items = [
   },
 ];
 
+const materials = items
+  .filter((i) => i.recipe)
+  .flatMap((i) => Object.keys(i.recipe));
+const finalProducts = items
+  .filter((i) => i.recipe)
+  .filter((i) => !materials.includes(i.id))
+  .map((i) => i.id);
+
+console.log(materials);
+console.log(finalProducts);
+
 const itemGetter = (() => {
   const dict = {};
 

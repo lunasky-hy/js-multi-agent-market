@@ -36,14 +36,12 @@ class Agent {
     // if (this.status === "starved") return;
     this.funds += 5;
     this.assets.food--;
+    this.craftRemainTurn--;
     // if (this.assets.food < 0) {
     //   this.status = "starved";
     //   return;
     // }
 
-    if (Math.random() * 100 > itemGetter(this.specialty))
-      this.assets[this.specialty] += parseInt(Math.random() * 3) + 1;
-    this.createGoalSetting();
     console.log(this.name, this.actions());
 
     setTimeout(() => this.run(), 1000 + Math.random() * 1000);
@@ -64,7 +62,7 @@ class Agent {
       (val) => val.materialNum === 0
     );
 
-    if (this.craft(this.targetProduct)) {
+    if (this.targetProduct !== undefined && this.craft(this.targetProduct)) {
       return `craft ${craftItemId.craftTargetId}`;
     }
 
@@ -81,18 +79,25 @@ class Agent {
     }
 
     // sell
-    const assetItemIds = Object.keys(this.assets);
-    const sellAssetId =
-      assetItemIds[Math.floor(Math.random() * assetItemIds.length)];
-    if (!this.stock && this.assets[sellAssetId] > 0) {
-      if (
-        this.sell(
-          sellAssetId,
-          Math.floor(Math.random() * this.assets[sellAssetId])
-        )
-      ) {
-        return `sell ${sellAssetId}`;
+    if (!this.stock) {
+      const assetItemIds = this.sellCandidates();
+      const sellAssetId =
+        assetItemIds[Math.floor(Math.random() * assetItemIds.length)];
+      if (this.assets[sellAssetId] > 0) {
+        if (
+          this.sell(
+            sellAssetId,
+            Math.floor(Math.random() * this.assets[sellAssetId])
+          )
+        ) {
+          return `sell ${sellAssetId}`;
+        }
       }
+    }
+
+    if (Math.random() * 100 > itemGetter(this.specialty).basePrice) {
+      this.assets[this.specialty] += 1;
+      return "make speciality";
     }
   }
 
@@ -118,6 +123,8 @@ class Agent {
       ];
     this.targetProduct = targetItem.craftTargetId;
     this.craftRemainTurn = ACTION_COUNT_FOR_TARGET;
+
+    console.log(this.name, JSON.stringify(targetItem), JSON.stringify(this));
     return true;
   }
 
@@ -164,15 +171,31 @@ class Agent {
 
     this.assets[itemId] += targetDeal.num;
     this.funds -= targetDeal.price * targetDeal.num;
-    const targeAgentStock = window.game.agent.find(
-      (agt) => agt.id === targetDeal.from
-    ).stock;
-    if (!targeAgentStock) return;
-    targeAgentStock.successed();
+
+    if (!window.game.agent.some((agt) => agt.id === targetDeal.from)) {
+    } else {
+      const targeAgentStock = window.game.agent.find(
+        (agt) => agt.id === targetDeal.from
+      );
+      if (!targeAgentStock.stock) return false;
+      targeAgentStock.stock.successed();
+    }
 
     console.log(this.name, "buy", itemId);
     window.game.addMessage(buyMessage(this.id, itemId, 1, targetDeal));
     return true;
+  }
+
+  sellCandidates() {
+    const dontSellItem = Object.keys(itemGetter(this.targetProduct).recipe);
+    if (this.assets.food < 10) {
+      dontSellItem.push("food");
+    }
+    if (this.assets[this.specialty] < 5) {
+      dontSellItem.push(this.specialty);
+    }
+
+    return Object.keys(this.assets).filter((i) => !dontSellItem.includes(i));
   }
 
   sell(itemId, num) {
@@ -209,13 +232,17 @@ class Agent {
       if (craftItem.recipe[key] > this.assets[key]) return false;
     }
 
-    console.log(JSON.stringify(this.assets), JSON.stringify(craftItem.recipe));
     for (const key in craftItem.recipe) {
       this.assets[key] -= craftItem.recipe[key];
     }
     this.assets[craftId] = this.assets[craftId] ? this.assets[craftId] + 1 : 1;
     console.log(this.name, this.targetProduct);
     this.targetProduct = undefined;
+
+    if (finalProducts.includes(craftId)) {
+      this.funds += itemGetter(craftId).basePrice;
+      this.assets[craftId] = 0;
+    }
 
     return true;
   }
