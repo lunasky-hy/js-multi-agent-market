@@ -2,46 +2,49 @@ const agentNames = [
   "AgentX",
   "AgentY",
   "AgentZ",
-  // "AgentA",
-  // "AgentB",
-  // "AgentC",
-  // "AgentD",
-  // "AgentE",
+  "AgentA",
+  "AgentB",
+  "AgentC",
+  "AgentD",
+  "AgentE",
 ];
+
+const NEEDS_MATERIAL_UPPER = 5;
+const ACTION_COUNT_FOR_TARGET = 10;
 
 class Agent {
   id = 0;
   name = "";
-  funds = 100;
+  funds = 300;
   assets = { food: 20 };
-  stock = {};
+  stock = undefined;
   reputationScore = 50;
   status = "active";
+  targetProduct = undefined;
+  craftRemainTurn = 0;
 
   constructor(name, id) {
     this.name = name;
     this.id = id;
 
     const specialties = items.filter((it) => !it.recipe);
-    this.specialty = specialties.map((it) => it.id)[
-      Math.floor(Math.random() * 100) % specialties.length
-    ];
+    this.specialty = specialties.map((it) => it.id)[id % specialties.length];
     this.assets[this.specialty] ??= 2;
   }
 
   run() {
-    if (this.status === "starved") return;
+    // if (this.status === "starved") return;
     this.funds += 5;
     this.assets.food--;
-    if (this.assets.food < 0) {
-      this.status = "starved";
-      return;
-    }
+    // if (this.assets.food < 0) {
+    //   this.status = "starved";
+    //   return;
+    // }
 
     if (Math.random() * 100 > itemGetter(this.specialty))
       this.assets[this.specialty] += parseInt(Math.random() * 3) + 1;
-
-    this.actions();
+    this.createGoalSetting();
+    console.log(this.name, this.actions());
 
     setTimeout(() => this.run(), 1000 + Math.random() * 1000);
   }
@@ -49,50 +52,73 @@ class Agent {
   actions() {
     // buy food
     if (this.assets.food < 5) {
-      if (this.buy("food")) return;
+      if (this.buy("food")) return "buy food";
       else this.getFood();
     }
 
     // craft
-    const needsMaterialForCraft = this.nearestCraft();
+    const needsMaterialForCraft = this.nearestCraft().sort(
+      (a, b) => -1 * (a.basePrice - b.basePrice)
+    ); // 価値が高い順にソート
     const craftable = needsMaterialForCraft.filter(
       (val) => val.materialNum === 0
     );
 
-    if (craftable.length > 0) {
-      const craftItemId = craftable[0]; // 価値順にソートして、価値が高いものをクラフト
-      const result = this.craft(craftItemId.craftTargetId);
-      if (result) return;
+    if (this.craft(this.targetProduct)) {
+      return `craft ${craftItemId.craftTargetId}`;
+    }
+
+    if (this.craftRemainTurn <= 0 || this.targetProduct === undefined) {
+      this.createGoalSetting();
     }
 
     // buy
-    const remain2items = needsMaterialForCraft.filter(
-      (needByItem) => needByItem.materialNum <= 2
+    const needsItems = needsMaterialForCraft.find(
+      (it) => it.craftTargetId === this.targetProduct
     );
-    const needsItems = [];
-    for (const needsByItem of remain2items) {
-      for (const itemKey in needsByItem.needs) {
-        if (this.buy(itemKey)) return;
-        if (!needsItems.includes(itemKey)) needsItems.push(itemKey);
-      }
+    for (const itemKey in needsItems.needs) {
+      if (this.buy(itemKey)) return `buy ${itemKey}`;
     }
 
     // sell
-    const assetItemIds = Object.keys(this.assets).filter(
-      (it) => !needsItems.includes(it)
-    );
+    const assetItemIds = Object.keys(this.assets);
     const sellAssetId =
       assetItemIds[Math.floor(Math.random() * assetItemIds.length)];
-    if (Object.keys(this.stock).length === 0 && this.assets[sellAssetId] > 0) {
+    if (!this.stock && this.assets[sellAssetId] > 0) {
       if (
         this.sell(
           sellAssetId,
           Math.floor(Math.random() * this.assets[sellAssetId])
         )
       ) {
-        return;
+        return `sell ${sellAssetId}`;
       }
     }
+  }
+
+  createGoalSetting() {
+    const needsMaterialForCraft = this.nearestCraft()
+      .filter((target) => target.materialNum < NEEDS_MATERIAL_UPPER)
+      .filter((target) => {
+        const estimated = Object.keys(target.needs).reduce(
+          (prev, key) => prev + target.needs[key] * itemGetter(key).basePrice,
+          0
+        ); // 必要素材のコストを算出して、現在の所持金より多い場合は諦める。
+        return estimated < this.funds;
+      })
+      .sort((a, b) => -1 * (a.basePrice - b.basePrice));
+
+    if (needsMaterialForCraft.length <= 0) {
+      return false;
+    }
+
+    const targetItem =
+      needsMaterialForCraft[
+        Math.floor(Math.random() * 3) % needsMaterialForCraft.length
+      ];
+    this.targetProduct = targetItem.craftTargetId;
+    this.craftRemainTurn = ACTION_COUNT_FOR_TARGET;
+    return true;
   }
 
   /**
@@ -113,6 +139,7 @@ class Agent {
       }
       needsItems.push({
         craftTargetId: item.id,
+        basePrice: item.basePrice,
         materialNum: materialNum,
         needs: needsMaterial,
       });
@@ -140,7 +167,7 @@ class Agent {
     const targeAgentStock = window.game.agent.find(
       (agt) => agt.id === targetDeal.from
     ).stock;
-    if (Object.keys(targeAgentStock).length === 0) return;
+    if (!targeAgentStock) return;
     targeAgentStock.successed();
 
     console.log(this.name, "buy", itemId);
@@ -149,13 +176,13 @@ class Agent {
   }
 
   sell(itemId, num) {
-    if (this.stock.itemId !== undefined) {
+    if (this.stock !== undefined) {
       return false;
     }
     if (num <= 0) {
       return false;
     }
-    if (itemId === "food" && this.assets[itemId] - 5 < num) {
+    if (itemId === "food" && this.assets["food"] < 20) {
       return false;
     }
 
@@ -165,7 +192,7 @@ class Agent {
       num: num,
       successed: () => {
         this.funds += itemGetter(itemId).basePrice * num;
-        this.stock = {};
+        this.stock = undefined;
       },
     };
     this.assets[itemId] -= num;
@@ -177,18 +204,25 @@ class Agent {
   craft(craftId) {
     const craftItem = itemGetter(craftId);
     for (const key in craftItem.recipe) {
+      if (!Object.keys(this.assets).includes(craftItem.recipe[key]))
+        return false;
       if (craftItem.recipe[key] > this.assets[key]) return false;
     }
+
+    console.log(JSON.stringify(this.assets), JSON.stringify(craftItem.recipe));
     for (const key in craftItem.recipe) {
       this.assets[key] -= craftItem.recipe[key];
     }
     this.assets[craftId] = this.assets[craftId] ? this.assets[craftId] + 1 : 1;
+    console.log(this.name, this.targetProduct);
+    this.targetProduct = undefined;
+
     return true;
   }
 
   getFood() {
-    if (this.funds > 30 && this.assets["food"] < 5) {
-      this.funds -= 30;
+    if (this.funds > 70 && this.assets["food"] < 5) {
+      this.funds -= 70;
       this.assets["food"] += 5;
     }
   }

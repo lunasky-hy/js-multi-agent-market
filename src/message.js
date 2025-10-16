@@ -49,7 +49,7 @@ function putupMessage(from, itemId, price, num, feeling) {
     feeling,
     undefined
   );
-  console.log("putupMessage", JSON.stringify(msg));
+  // console.log("putupMessage", JSON.stringify(msg));
   return msg;
 }
 
@@ -73,7 +73,8 @@ function buyMessage(from, itemId, feeling, putupMsg) {
     feeling,
     putupMsg.id
   );
-  console.log("putupMessage", JSON.stringify(created));
+  // console.log("buy message", JSON.stringify(created));
+  // console.log("buy message -> target sell message", JSON.stringify(putupMsg));
   window.game.linkMessageId(putupMsg.id, created.id);
   return created;
 }
