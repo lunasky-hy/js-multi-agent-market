@@ -8,7 +8,6 @@ function feedUpdated() {
   while (containerEl.firstChild)
     containerEl.removeChild(containerEl.firstChild);
 
-  // const displayedFeeds = document.querySelectorAll("#newsfeed > article");
   const msgs = game.messages.get();
 
   msgs
@@ -89,17 +88,6 @@ window.addEventListener("load", () => {
     localStorage.setItem("username", username);
   }
   document.getElementById("username").innerText = username;
-
-  // window.bacefook.feelings.forEach((f) => {
-  //   const optionElem = document.createElement("option");
-  //   optionElem.value = f;
-  //   optionElem.innerText = f;
-  //   document.querySelector("#feedForm > select").appendChild(optionElem);
-  // });
-
-  // document
-  //   .getElementById("feedUpdateBtn")
-  //   .addEventListener("click", feedUpdated);
   document.getElementById("post-form").addEventListener("submit", newsSubmit);
 });
 
